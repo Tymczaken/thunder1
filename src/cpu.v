@@ -1,0 +1,114 @@
+`define SB
+module cpu(
+	`ifdef SB
+	output	[31:0]	addr,
+	input	[31:0]	SBData_in,
+	input			SBReady,
+	`endif
+	input Gclk,
+	input Greset
+);
+	wire	clk;
+	wire	reset;
+//GENERAL SIGNALS
+	wire	[2:0]	funct3;
+	wire	[4:0]	rds;
+	wire	[4:0]	rs1s;
+	wire	[4:0]	rs2s;
+	wire	[6:0]	funct7;
+	wire	[15:0]	signals;
+	wire			alu_arg1;
+	wire			alu_arg2;
+	wire			WriteRegSignal=signals[10];
+	wire			UseImm=signals[9];
+	wire	[1:0]	WriteSelect=signals[7:6];
+	wire	[2:0]	agus = signals[2:0];
+
+
+//registers:
+	wire 	[31:0]	rd;
+	wire	[31:0]	rs1;
+	wire	[31:0]	rs2;
+	registerBank rb(
+		.clk(clk),
+		.reset(reset),
+		.w(WriteRegSignal),
+		.rd(rds),
+		.rs1(rs1s),
+		.rs2(rs2s),
+		.in(rd),
+		.out1(rs1),
+		.out2(rs2)
+	);
+
+//ALU
+	wire	[31:0]	alu_rd;
+	wire	[31:0]	alu_rs2 = UseImm ? immiediate : rs2;
+	ALU alu(
+		.rs1(rs1),
+		.rs2(alu_rs2),
+		.funct3(funct3),
+		.arg1(alu_arg1),
+		.arg2(alu_arg2),
+		.rd(alu_rd)
+	);
+
+//AGU
+	wire	[31:0]	immiediate;
+	wire	[31:0]	Address_o;
+	wire	[31:0]	agu_rd;
+	AddressGenerationUnit AGU(
+		.clk(clk),
+		.reset(reset),
+		.funct3(funct3),
+		.immiediate(immiediate),
+		.rs1(rs1),
+		.rs2(rs2),
+		.AGUS(agus),
+		.Address_o(Address_o),
+		.rd(agu_rd)
+	);
+
+//Instruction Decoder
+	wire [31:0]	ID_data;
+	wire [31:0]	bus_ready;
+	InstructionDecoder ID(
+		.clk(clk),
+		.reset(reset),
+		.data(ID_data),
+		.bus_ready(bus_ready),
+		.signals(signals),
+		.immiediate(immiediate),
+		.funct3(funct3),
+		.funct7(funct7),
+		.alu_arg1(alu_arg1),
+		.alu_arg2(alu_arg2),
+		.rd(rds),
+		.rs1(rs1s),
+		.rs2(rs2s)
+	);
+
+//BUS ACCESS
+	wire	[31:0]	bus_rd;
+`ifdef SB
+	assign clk = Gclk;
+	assign reset=Greset;	
+	assign addr=Address_o;
+	assign ID_data=SBData_in;
+	assign bus_ready=SBReady;
+`elsif AHB
+	AHBAccessUnit();
+`endif
+
+
+
+
+//RD writeback
+	assign rd = WriteSelect[1] ?(
+		WriteSelect[0]	? bus_rd : immiediate
+	):(
+		WriteSelect[0]	? agu_rd : alu_rd
+	);
+
+
+endmodule

@@ -1,0 +1,112 @@
+module InstructionDecoder(
+	input	clk,
+	input	reset,
+	input	[31:0]	data,
+	input	bus_ready,
+	output	reg [15:0]	signals,
+	output	[31:0]	immiediate,
+	output	[2:0]	funct3,
+	output	[6:0]	funct7,
+	output			alu_arg1,
+	output			alu_arg2,
+	output	[2:0]	bus_size,
+	output	[4:0]	rd,
+	output	[4:0]	rs1,
+	output	[4:0]	rs2
+);
+	reg	[31:0]	instruction;
+	
+
+
+	//Immiediate_Decode
+	wire [2:0]	immiediate_type=signals[6:4];
+	assign immiediate = immiediate_type[2] ? (
+	immiediate_type[1]? ( 
+	immiediate_type[0]? (0 ) : (0) //7 6
+	):( 
+	immiediate_type[0]? (Jimm) : (Uimm) //5 4
+	)
+	):(
+	immiediate_type[1]? ( 
+	immiediate_type[0]? (Bimm) : (Simm) //3 2
+	):( 
+	immiediate_type[0]? Iimm : {32'b0} //1I 0
+	)	
+	);
+	wire sign=instruction[31];
+	wire [5:0] inst3025=instruction[30:25];
+	wire [7:0] inst1912=instruction[19:12];
+	wire [31:0] Iimm={{21{sign}},inst3025,rs2};
+	wire [31:0] Simm={{21{sign}},inst3025,rd};
+	wire [31:0] Bimm={{20{sign}},rd[0],inst3025,rd[4:1],1'b0};
+	wire [31:0]	Uimm={instruction[31:12],12'b0};
+	wire [31:0] Jimm={{12{sign}},inst1912,rd[0],inst3025,rd[4:1],1'b0};
+
+	
+	//Instruction Segmentation 32b
+	wire	[6:0]	opcode = instruction[6:0];
+	assign rd = 	instruction[11:7];
+	assign funct3 = instruction[14:12];
+	assign rs1= 	instruction[19:15];
+	assign rs2= 	instruction[24:20];
+	assign funct7 = instruction[31:25];
+
+	//ALU ARGUMENT
+	assign alu_arg2 = funct7[5];
+	assign alu_arg1 = funct7[5] & (~signals[9]);
+
+	//Instruction Decodei
+	wire IReady = signals[13];
+	wire IEnd = signals[14];
+	wire	[15:0]	Microcode	[0:511];
+	assign Microcode[{7'b0010011,2'b01}]={16'h2610};
+	assign Microcode[{7'b0010011,2'b10}]={16'h2610};
+	assign Microcode[{7'b0010011,2'b11}]={16'h2610};
+	reg [1:0]	step;
+	wire[8:0]	Microaddress={opcode,step};
+	always @(posedge clk) begin
+		if(reset)
+			step=4;	
+		else begin
+			case(step)
+				2'h0 : signals = {3'b0,2'b10,8'b0,3'b0};
+				2'h1 : signals = {Microcode[Microaddress][15:3],3'b001};
+				2'h2 : signals = Microcode[Microaddress];
+				2'h3 : signals = Microcode[Microaddress]&&16'hDFFF;
+			endcase
+
+		end
+		if(IReady | bus_ready) begin
+			if(step==0 && bus_ready)
+				instruction =data;
+			if(IEnd && step>0)
+				step=0;
+			else
+				step=step+1;
+			
+		end
+	end
+
+
+
+
+
+endmodule
+
+
+/*
+ID Signal Decode:[13:0]
+IR - Ignore READY [13]
+RR - register register [12]
+BS - BUS SIZE[11:10] 
+WR - WRITE REG [9]
+UI - Use Immiediate [8]
+WS - WriteSelect[7:6]
+IT - immiediate TYPE[5:3]
+RA - register address [2]
+AGUS - AGU signal [1:0]	0=PC INC	1=JAL	2=JALR	3=BRANCH
+*/
+
+
+
+

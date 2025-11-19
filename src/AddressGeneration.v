@@ -6,10 +6,10 @@ module AddressGenerationUnit (
 	input	[31:0]	rs1,
 	input	[31:0]	rs2,
 	input	[2:0]	AGUS,
+	input			regAddr,
 	output	[31:0]	Address_o,
 	output	reg [31:0]	rd
 );
-	wire	regAddr;
 	wire	[1:0]	len;
 	wire	PC_Inc = AGUS==1;
 	wire	jal_sig = AGUS==2;

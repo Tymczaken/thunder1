@@ -19,9 +19,9 @@ module cpu(
 	wire	[15:0]	signals;
 	wire			alu_arg1;
 	wire			alu_arg2;
-	wire			WriteRegSignal=signals[10];
-	wire			UseImm=signals[9];
-	wire	[1:0]	WriteSelect=signals[7:6];
+	wire			WriteRegSignal=signals[12];
+	wire			UseImm=signals[7];
+	wire	[1:0]	WriteSelect=signals[9:8];
 	wire	[2:0]	agus = signals[2:0];
 
 
@@ -61,6 +61,7 @@ module cpu(
 		.clk(clk),
 		.reset(reset),
 		.funct3(funct3),
+		.regAddr(signal[3]),
 		.immiediate(immiediate),
 		.rs1(rs1),
 		.rs2(rs2),

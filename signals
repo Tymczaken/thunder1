@@ -1,11 +1,10 @@
 ID Signal Decode:[14:0]
 IE - Instruction END[14]
 IR - Ignore READY [13]
-RR - register register [9] == ~UI
-BS - BUS SIZE[12:11] 
-WR - WRITE REG [10]
-UI - Use Immiediate [9]
-WS - WriteSelect[8:7]	0= ALU 1= AGU 2= Imm 3=BUS
+WR - WRITE REG [12]
+BS - BUS SIZE[11:10] 
+WS - WriteSelect[9:8]	0= ALU 1= AGU 2= Imm 3=BUS
+UI - Use Immiediate [7]
 IT - immiediate TYPE[6:4]
 RA - register address [3]
 AGUS - AGU signal [2:0]	1=PC INC	2=JAL	3=JALR	4=BRANCH

@@ -53,15 +53,13 @@ module InstructionDecoder(
 
 	//ALU ARGUMENT
 	assign alu_arg2 = funct7[5];
-	assign alu_arg1 = funct7[5] & (~signals[9]);
+	assign alu_arg1 = funct7[5] & (~signals[7]);
 
 	//Instruction Decodei
 	wire IReady = signals[13];
 	wire IEnd = signals[14];
 	wire	[15:0]	Microcode	[0:511];
-	assign Microcode[{7'b0010011,2'b01}]={16'h2610};
-	assign Microcode[{7'b0010011,2'b10}]={16'h2610};
-	assign Microcode[{7'b0010011,2'b11}]={16'h2610};
+	`include "src/uCode.vi"
 	reg [1:0]	step;
 	wire[8:0]	Microaddress={opcode,step};
 	always @(posedge clk) begin

@@ -1,0 +1,11 @@
+//OP-IMM
+assign Microcode[9b'001001100] = 16'h0000;
+assign Microcode[9b'001001101] = 16'h3090;
+assign Microcode[9b'001001110] = 16'h6000;
+assign Microcode[9b'001001111] = 16'h6000;
+
+//OP
+assign Microcode[{7b'0110011,2b'00}] = 16'h0000;
+assign Microcode[{7b'0110011,2b'01}] = 16'h3000;
+assign Microcode[{7b'0110011,2b'10}] = 16'h6000;
+assign Microcode[{7b'0110011,2b'11}] = 16'h6000;

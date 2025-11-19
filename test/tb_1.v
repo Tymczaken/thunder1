@@ -24,7 +24,7 @@ module testbench();//test działania układu dekodera instrukcji
 		#10
 		SBReady=1;
 		#10
-		SBReady=0;
+		SBReady=1;
 
 
 

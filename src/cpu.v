@@ -61,7 +61,7 @@ module cpu(
 		.clk(clk),
 		.reset(reset),
 		.funct3(funct3),
-		.regAddr(signal[3]),
+		.regAddr(signals[3]),
 		.immiediate(immiediate),
 		.rs1(rs1),
 		.rs2(rs2),
@@ -72,7 +72,7 @@ module cpu(
 
 //Instruction Decoder
 	wire [31:0]	ID_data;
-	wire [31:0]	bus_ready;
+	wire		bus_ready;
 	InstructionDecoder ID(
 		.clk(clk),
 		.reset(reset),

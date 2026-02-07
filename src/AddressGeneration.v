@@ -10,7 +10,7 @@ module AddressGenerationUnit (
 	output	[31:0]	Address_o,
 	output	reg [31:0]	rd
 );
-	wire	[1:0]	len;
+	wire	[1:0]	len=2'b10;
 	wire	PC_Inc = AGUS==1;
 	wire	jal_sig = AGUS==2;
 	wire	jalr_sig = AGUS==3;
@@ -42,6 +42,8 @@ module AddressGenerationUnit (
 	end
 		
 	always @(posedge clk) begin
+		if(reset)
+			PC=0;
 		if(jal_sig)
 			rd=PC+2*len;
 		else if(jalr_sig)

@@ -11,18 +11,22 @@ module cpu(
 	wire	clk;
 	wire	reset;
 //GENERAL SIGNALS
+	//FROM INSTRUCTION
 	wire	[2:0]	funct3;
 	wire	[4:0]	rds;
 	wire	[4:0]	rs1s;
 	wire	[4:0]	rs2s;
 	wire	[6:0]	funct7;
+	//Signals FROM DECODE
 	wire	[15:0]	signals;
+	wire	[2:0]	agus;
+	wire			ra;
+	wire			UseImm;
+	wire	[2:0]	WriteSelect;
+	wire			WriteReg;
+	//ALU ARGS
 	wire			alu_arg1;
 	wire			alu_arg2;
-	wire			WriteRegSignal=signals[12];
-	wire			UseImm=signals[7];
-	wire	[1:0]	WriteSelect=signals[9:8];
-	wire	[2:0]	agus = signals[2:0];
 
 
 //registers:
@@ -32,7 +36,7 @@ module cpu(
 	registerBank rb(
 		.clk(clk),
 		.reset(reset),
-		.w(WriteRegSignal),
+		.w(WriteReg),
 		.rd(rds),
 		.rs1(rs1s),
 		.rs2(rs2s),
@@ -61,7 +65,7 @@ module cpu(
 		.clk(clk),
 		.reset(reset),
 		.funct3(funct3),
-		.regAddr(signals[3]),
+		.regAddr(ra),
 		.immiediate(immiediate),
 		.rs1(rs1),
 		.rs2(rs2),
@@ -79,6 +83,11 @@ module cpu(
 		.data(ID_data),
 		.bus_ready(bus_ready),
 		.signals(signals),
+		.agus(agus),
+		.ra(ra),
+		.useImm(UseImm),
+		.WriteSelect(WriteSelect),
+		.WriteReg(WriteReg),
 		.immiediate(immiediate),
 		.funct3(funct3),
 		.funct7(funct7),

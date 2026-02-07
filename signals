@@ -2,8 +2,7 @@ ID Signal Decode:[14:0]
 IE - Instruction END[14]	0x4000
 IR - Ignore READY [13]		0x2000
 WR - WRITE REG [12]			0x1000
-BS - BUS SIZE[11:10] 		
-WS - WriteSelect[9:8]	0= ALU 1= AGU 2= Imm 3=BUS
+WS - WriteSelect[10:8]	0= ALU 1= AGU 2= Imm 3=BUS
 UI - Use Immiediate [7]		0x0080
 IT - immiediate TYPE[6:4]	0x0040	0x0020	0x0010
 RA - register address [3]	0x0008

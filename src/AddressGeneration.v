@@ -16,7 +16,7 @@ module AddressGenerationUnit (
 	wire	jalr_sig = AGUS==3;
 	wire	branch_sig = AGUS==4;
 	wire	[2:0]	branch = funct3;//funct3
-	reg		[31:0]	PC; //ProgramCounter
+	reg		[31:0]	ProgCount; //ProgramCounter
 	wire	[7:0]	branch_stat;
 	assign branch_stat[0]	=	rs1==rs2;
 	assign branch_stat[1]	=	(rs1!=rs2);
@@ -26,30 +26,30 @@ module AddressGenerationUnit (
 	assign branch_stat[6]	=	(rs1<rs2);
 	assign branch_stat[7]	=	(rs1>=rs2);
 
-	assign Address_o = regAddr ? rs1+immiediate : PC;
+	assign Address_o = regAddr ? rs1+immiediate : ProgCount;
 	wire	[31:0]	rs1Imm=rs1+immiediate;
 	always @(negedge clk) begin
-		if(branch_sig)
-			if(branch_stat[branch])begin
-				PC=PC+immiediate;
+		if(branch_sig) begin
+			if(branch_stat[branch])
+				ProgCount<=ProgCount+immiediate;
 			end
 		else if(jal_sig)
-			PC=PC+immiediate;
+			ProgCount<=ProgCount+immiediate;
 		else if(jalr_sig)
-			PC={rs1Imm[31:1],1'b0};
+			ProgCount<={rs1Imm[31:1],1'b0};
 		else if(PC_Inc)
-			PC=PC+2*len;
+			ProgCount<=ProgCount+4;
 	end
 		
 	always @(posedge clk) begin
 		if(reset)
-			PC=0;
+			ProgCount<=0;
 		if(jal_sig)
-			rd=PC+2*len;
+			rd<=ProgCount+4;
 		else if(jalr_sig)
-			rd=PC+2*len;
+			rd<=ProgCount+4;
 		else
-			rd=PC+immiediate;
+			rd<=ProgCount+immiediate;
 	end
 
 

@@ -4,6 +4,11 @@ module InstructionDecoder(
 	input	[31:0]	data,
 	input	bus_ready,
 	output	reg [15:0]	signals,
+	output	[2:0]	agus,
+	output			ra,
+	output			useImm,
+	output	[2:0]	WriteSelect,
+	output			WriteReg,
 	output	[31:0]	immiediate,
 	output	[2:0]	funct3,
 	output	[6:0]	funct7,
@@ -15,11 +20,18 @@ module InstructionDecoder(
 	output	[4:0]	rs2
 );
 	reg	[31:0]	instruction;
-	
+	//signal divide
+	assign agus					= signals[2:0];	//AddressGenSelect
+	assign ra					= signals[3];	//RegisterAddress
+	wire [2:0]	immiediate_type	= signals[6:4];
+	assign useImm				= signals[7];
+	assign WriteSelect			= signals[10:8];
+	assign WriteReg				= signals[11];
+	wire IBusReady				= signals[12];	//IgnoreBusReady
+	wire IEnd					= signals[13];	//InstructionEnd
 
 
 	//Immiediate_Decode
-	wire [2:0]	immiediate_type=signals[6:4];
 	assign immiediate = immiediate_type[2] ? (
 	immiediate_type[1]? ( 
 	immiediate_type[0]? (0 ) : (0) //7 6
@@ -55,9 +67,7 @@ module InstructionDecoder(
 	assign alu_arg2 = funct7[5];
 	assign alu_arg1 = funct7[5] & (~signals[7]);
 
-	//Instruction Decodei
-	wire IReady = signals[13];
-	wire IEnd = signals[14];
+	//Instruction Decode
 	wire	[15:0]	Microcode	[0:511];
 	`include "src/uCode.vi"
 	reg [1:0]	step;
@@ -67,20 +77,20 @@ module InstructionDecoder(
 			step=4;	
 		else begin
 			case(step)
-				2'h0 : signals = {3'b0,2'b10,8'b0,3'b0};
-				2'h1 : signals = {Microcode[Microaddress][15:3],3'b001};
-				2'h2 : signals = Microcode[Microaddress];
-				2'h3 : signals = Microcode[Microaddress]&&16'hDFFF;
+				2'h0 : signals <= 1;
+				2'h1 : signals <= {Microcode[Microaddress][15:0]};
+				2'h2 : signals <= Microcode[Microaddress];
+				2'h3 : signals <= Microcode[Microaddress]&&16'hDFFF;
 			endcase
 
 		end
-		if(IReady | bus_ready) begin
+		if(IBusReady | bus_ready) begin
 			if(step==0 && bus_ready)
 				instruction =data;
 			if(IEnd && step>0)
 				step=0;
 			else
-				step=step+1;
+				step<=step+1;
 			
 		end
 	end

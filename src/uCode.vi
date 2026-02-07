@@ -1,32 +1,16 @@
-//Load	0:3		0x03
-assign Microcode[9'b000001100] = 16'h0000;//
-assign Microcode[9'b000001101] = 16'h3090;//
-assign Microcode[9'b000001110] = 16'h6000;//
-assign Microcode[9'b000001111] = 16'h6000;//
-
-//OP-IMM 4:3	0x13
-assign Microcode[9'b001001100] = 16'h0000;//
-assign Microcode[9'b001001101] = 16'h3090;//	IR WR UI IT=1
-assign Microcode[9'b001001110] = 16'h6000;//	IE IR
-assign Microcode[9'b001001111] = 16'h6000;//
-
-
-//STORE	8:3		0x23
-
-
-
-//OP	C:3		0x33
-assign Microcode[{7'b0110011,2'b00}] = 16'h0000;
-assign Microcode[{7'b0110011,2'b01}] = 16'h3000;
-assign Microcode[{7'b0110011,2'b10}] = 16'h6000;
-assign Microcode[{7'b0110011,2'b11}] = 16'h6000;
-
-
-//Branch	18:3	0x63
-
-
-//JALR		19:3	0x67
-
-
-//JAL		1b:3	0x6F
-
+assign Microcode[9'b000001100] = 16'h3800;
+assign Microcode[9'b000001101] = 16'h0000;
+assign Microcode[9'b000001110] = 16'h0000;
+assign Microcode[9'b000001111] = 16'h0000;
+assign Microcode[9'b001001100] = 16'h0000;
+assign Microcode[9'b001001101] = 16'h1890;
+assign Microcode[9'b001001110] = 16'h3000;
+assign Microcode[9'b001001111] = 16'h0000;
+assign Microcode[9'b010001100] = 16'h0000;
+assign Microcode[9'b010001101] = 16'h1890;
+assign Microcode[9'b010001110] = 16'h3000;
+assign Microcode[9'b010001111] = 16'h0000;
+assign Microcode[9'b011001100] = 16'h0000;
+assign Microcode[9'b011001101] = 16'h1800;
+assign Microcode[9'b011001110] = 16'h3000;
+assign Microcode[9'b011001111] = 16'h0000;

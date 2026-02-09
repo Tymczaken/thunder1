@@ -1,0 +1,40 @@
+notes about thunder 1 progress:
+
+TODO LIST:
+	do simple test for JALR JAL and BRANCH
+	implement TRAPS
+	test the core (how?)
+	implement AHB
+
+
+Base:
+	RV32I - TODO
+	RV64I - LATER
+	RV128I - MAYBE	- Withdrawn spec
+	RV32E - LATER
+	RV64E - LATER
+Extensions:
+	M	- LATER
+	C	- LATER
+	F	- LATER
+	D	- LATER
+	A	- LATER
+
+
+microcode:
+	signals done?
+	STP - Simple Test Pass
+	Instruction list:	LATER/TODO/TO-TEST/STP/DONE
+		Load		TO-TEST STP
+		fence		LATER
+		OP-IMM		TO-TEST STP
+		auipc		TO-TEST STP
+		STORE		TO-TEST STP
+		OP			TO-TEST
+		lui			TO-TEST STP
+		Branch		TO-TEST 
+		JALR		TO-TEST
+		JAL			TO-TEST
+		SYSTEM OP	LATER
+		ecall    31..20=0x000 19..7=0 6..2=0x1C 1..0=3
+		ebreak   31..20=0x001 19..7=0 6..2=0x1C 1..0=3

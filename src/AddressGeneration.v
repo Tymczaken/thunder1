@@ -44,9 +44,7 @@ module AddressGenerationUnit (
 	always @(posedge clk) begin
 		if(reset)
 			ProgCount<=0;
-		if(jal_sig)
-			rd<=ProgCount+4;
-		else if(jalr_sig)
+		if(jal_sig || jalr_sig)
 			rd<=ProgCount+4;
 		else
 			rd<=ProgCount+immiediate;

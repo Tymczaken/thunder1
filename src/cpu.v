@@ -4,6 +4,8 @@ module cpu(
 	output	[31:0]	addr,
 	input	[31:0]	SBData_in,
 	input			SBReady,
+	output			BusWrite,
+	output	[31:0]	SBData_out,
 	`endif
 	input Gclk,
 	input Greset
@@ -18,12 +20,13 @@ module cpu(
 	wire	[4:0]	rs2s;
 	wire	[6:0]	funct7;
 	//Signals FROM DECODE
-	wire	[15:0]	signals;
+	wire	[19:0]	signals;
 	wire	[2:0]	agus;
 	wire			ra;
 	wire			UseImm;
 	wire	[2:0]	WriteSelect;
 	wire			WriteReg;
+	wire			WriteBus;
 	//ALU ARGS
 	wire			alu_arg1;
 	wire			alu_arg2;
@@ -88,6 +91,7 @@ module cpu(
 		.useImm(UseImm),
 		.WriteSelect(WriteSelect),
 		.WriteReg(WriteReg),
+		.WriteBus(WriteBus),
 		.immiediate(immiediate),
 		.funct3(funct3),
 		.funct7(funct7),
@@ -100,12 +104,15 @@ module cpu(
 
 //BUS ACCESS
 	wire	[31:0]	bus_rd;
+	assign ID_data=bus_rd;
 `ifdef SB
 	assign clk = Gclk;
 	assign reset=Greset;	
 	assign addr=Address_o;
-	assign ID_data=SBData_in;
+	assign bus_rd=SBData_in;
+	assign SBData_out=rs2;
 	assign bus_ready=SBReady;
+	assign BusWrite =WriteBus;
 `elsif AHB
 	AHBAccessUnit();
 `endif
@@ -114,10 +121,17 @@ module cpu(
 
 
 //RD writeback
-	assign rd = WriteSelect[1] ?(
+	assign rd = WriteSelect[2] ? (
+	WriteSelect[1] ?(
+		WriteSelect[0]	? 0 : 0
+	):(
+		WriteSelect[0]	? 0 : 0
+	)
+	):(WriteSelect[1] ?(
 		WriteSelect[0]	? bus_rd : immiediate
 	):(
 		WriteSelect[0]	? agu_rd : alu_rd
+	)
 	);
 
 

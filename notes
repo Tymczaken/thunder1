@@ -30,11 +30,11 @@ microcode:
 		OP-IMM		TO-TEST STP
 		auipc		TO-TEST STP
 		STORE		TO-TEST STP
-		OP			TO-TEST
+		OP			TO-TEST STP
 		lui			TO-TEST STP
-		Branch		TO-TEST 
-		JALR		TO-TEST
-		JAL			TO-TEST
+		Branch		TO-TEST STP 
+		JALR		TO-TEST STP
+		JAL			TO-TEST STP
 		SYSTEM OP	LATER
 		ecall    31..20=0x000 19..7=0 6..2=0x1C 1..0=3
 		ebreak   31..20=0x001 19..7=0 6..2=0x1C 1..0=3

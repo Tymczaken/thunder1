@@ -42,21 +42,20 @@ void genIns32(int MAJ_OP,uint32_t sig0,uint32_t sig1,uint32_t sig2,uint32_t sig3
 	fprintf(file,"assign Microcode[9'b%05b11%02b] = 20'h%05x;\n",MAJ_OP,2,sig2);
 	fprintf(file,"assign Microcode[9'b%05b11%02b] = 20'h%05x;\n",MAJ_OP,3,sig3);
 }
-
 void uCodeGen(){
-	//OPCODE 0:3 LOAD
+	//OPCODE 00:3 LOAD
 	genIns32(0x0,
 			0,
 			IT_I | RA | AGUS_INC,
 			IT_I | WR | WS_BUS | RA | IE,
 			0);
-	//OPCODE 0:3 FENCE
-	genIns32(0x0,
+	//OPCODE 03:3 FENCE
+	genIns32(0x3,
 			0,
 			IBR | AGUS_INC | IE,
 			IBR | IE,
 			0);
-	//OPCODE 4:3 OP-IMM
+	//OPCODE 04:3 OP-IMM
 	genIns32(0x4,
 			0,
 			IBR | WR | WS_ALU | UI | IT_I | AGUS_INC,
@@ -68,13 +67,13 @@ void uCodeGen(){
 			IBR | IT_U | WR | WS_AGU | AGUS_INC,
 			IBR | WR | WS_AGU | IE,
 			0);
-	//OPCODE 8:3 STORE
+	//OPCODE 08:3 STORE
 	genIns32(0x8,
 			0,
 			IT_S | RA | WB | AGUS_INC,
 			IE,
 			0);
-	//OPCODE C:3 OP
+	//OPCODE 0C:3 OP
 	genIns32(0xC,
 			0,
 			IBR | WR | WS_ALU | AGUS_INC,
@@ -89,7 +88,7 @@ void uCodeGen(){
 	//OPCODE 18:3 BRANCH
 	genIns32(0x18,
 			0,
-			IBR | AGUS_BRANCH,
+			IBR | IT_B | AGUS_BRANCH,
 			IBR | IE | AGUS_INC,
 			0);
 	//OPCODE 19:3 JALR
@@ -101,8 +100,8 @@ void uCodeGen(){
 	//OPCODE 1B:3 JAL
 	genIns32(0x1B,
 			0,
-			IBR | WR | IT_J | WS_AGU | AGUS_JAL,
-			IBR | IE,
+			IBR | IT_J | WS_AGU | AGUS_JAL,
+			IBR | IE | WR | WS_AGU | AGUS_JAL,
 			0);
 	//OPCODE 1C:3 SYSTEM
 	genIns32(0x1C,

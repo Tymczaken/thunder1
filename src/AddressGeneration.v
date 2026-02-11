@@ -29,8 +29,15 @@ module AddressGenerationUnit (
 	assign Address_o = regAddr ? rs1+immiediate : ProgCount;
 	wire	[31:0]	rs1Imm=rs1+immiediate;
 	always @(negedge clk) begin
+		if(jal_sig || jalr_sig)
+			rd<=ProgCount+4;
+		else
+			rd<=ProgCount+immiediate;
+	end
+		
+	always @(posedge clk) begin
 		if(branch_sig) begin
-			if(branch_stat[branch])
+			if(branch_stat[branch]==1)
 				ProgCount<=ProgCount+immiediate;
 			end
 		else if(jal_sig)
@@ -39,15 +46,8 @@ module AddressGenerationUnit (
 			ProgCount<={rs1Imm[31:1],1'b0};
 		else if(PC_Inc)
 			ProgCount<=ProgCount+4;
-	end
-		
-	always @(posedge clk) begin
 		if(reset)
 			ProgCount<=0;
-		if(jal_sig || jalr_sig)
-			rd<=ProgCount+4;
-		else
-			rd<=ProgCount+immiediate;
 	end
 
 

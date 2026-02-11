@@ -36,15 +36,21 @@ module testbench();//test działania układu dekodera instrukcji
 		for (i = 0; i < 64; i = i + 1) begin
 			mem[i]=0;
 		end
-		mem[0] <=32'h00318193;
-		mem[1] <=32'h04302023;
-		mem[2] <=32'h00118193;
-		mem[3] <=32'h04302423;
-		mem[4] <=32'h04002183;
-		mem[5] <=32'h000011B7;
-		mem[6] <=32'h00001197;
-		$monitor("Time %0t, clk %0d, address=%0d, x3=%0d mem[16]=%0d, signal=%H, step=%H",
-			$time,clk,cpu_1.Address_o,cpu_1.rb.q[3],mem[16],cpu_1.signals, cpu_1.ID.step);	
+		mem[0] <=32'h0080006F;
+		mem[1] <=32'h00000000;
+		mem[2] <=32'h028000EF;
+		mem[3] <=32'h00318193;
+		mem[4] <=32'h0A302023;
+		mem[5] <=32'h003181B3;
+		mem[6] <=32'h0A302023;
+		mem[7] <=32'h0A002183;
+		mem[8] <=32'h000011B7;
+		mem[9] <=32'h00001197;
+		mem[10]<=32'hFE3040E3;
+		mem[11]<=32'h0000006F;
+		mem[12]<=32'h00008067;
+		$monitor("Time %0t, clk %0d, address=%0d,jal=%0d x3=%0d mem[16]=%0d, signal=%H, step=%H",
+			$time,clk,cpu_1.Address_o,cpu_1.AGU.branch_stat,cpu_1.rb.q[3],mem[16],cpu_1.signals, cpu_1.ID.step);	
 		clk=0;
 		reset=1;
 		SBReady=0;
@@ -57,7 +63,7 @@ module testbench();//test działania układu dekodera instrukcji
 
 
 
-		#300 $finish;
+		#1000 $finish;
 	
 		
 	end

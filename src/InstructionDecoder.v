@@ -56,7 +56,7 @@ module InstructionDecoder(
 	wire [31:0] Simm={{21{sign}},inst3025,rd};
 	wire [31:0] Bimm={{20{sign}},rd[0],inst3025,rd[4:1],1'b0};
 	wire [31:0]	Uimm={instruction[31:12],12'b0};
-	wire [31:0] Jimm={{12{sign}},inst1912,rd[0],inst3025,rd[4:1],1'b0};
+	wire [31:0] Jimm={{12{sign}},inst1912,rs2[0],inst3025,rs2[4:1],1'b0};
 
 	
 	//Instruction Segmentation 32b

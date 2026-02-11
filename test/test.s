@@ -1,7 +1,19 @@
-addi x3,x3,3
-SW x3,64(x0)
-addi x3,x3,1
-SW x3,72(x0)
-LW x3,64(x0)
-lui x3,0x01
-auipc x3,0x1
+JAL	zero,test_routine
+
+test_mem: .word 0 
+
+.balign 4
+test_routine:
+	jal x1,.test_jmp
+	addi x3,x3,3
+	SW x3,160(x0)
+	add x3,x3,x3
+	SW x3,160(x0)
+	LW x3,160(x0)
+	lui x3,0x01
+	auipc x3,0x1
+	blt x0,x3,test_routine
+.loop:
+	jal zero,.loop
+.test_jmp:
+	jalr zero,x1,0

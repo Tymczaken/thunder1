@@ -30,6 +30,7 @@ module cpu(
 	//ALU ARGS
 	wire			alu_arg1;
 	wire			alu_arg2;
+	wire	[31:0]	immiediate;
 
 
 //registers:
@@ -61,7 +62,6 @@ module cpu(
 	);
 
 //AGU
-	wire	[31:0]	immiediate;
 	wire	[31:0]	Address_o;
 	wire	[31:0]	agu_rd;
 	AddressGenerationUnit AGU(

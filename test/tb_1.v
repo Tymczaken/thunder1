@@ -11,11 +11,12 @@ module testbench();//test działania układu dekodera instrukcji
 	wire BW;
 	reg bw;
 	reg [31:0] Addr;
-	cpu cpu_1(
+	thunder1 cpu_1(
 		.Gclk(clk),
 		.Greset(reset),
 		.addr(Address),
-		.SBData_in(data),
+		//.SBData_in(data),
+		.SBData_in(mem[0]),
 		.SBReady(SBReady),
 		.SBData_out(data_out),
 		.BusWrite(BW)
@@ -49,7 +50,7 @@ module testbench();//test działania układu dekodera instrukcji
 		mem[10]<=32'hFE3040E3;
 		mem[11]<=32'h0000006F;
 		mem[12]<=32'h00008067;
-		$monitor("Time %0t, clk %0d, address=%0d,jal=%0d x3=%0d mem[16]=%0d, signal=%H, step=%H",
+		$monitor("Time %0t, clk %0d, address=%0h,jal=%0d x3=%0d mem[16]=%0d, signal=%H, step=%H",
 			$time,clk,cpu_1.Address_o,cpu_1.AGU.branch_stat,cpu_1.rb.q[3],mem[16],cpu_1.signals, cpu_1.ID.step);	
 		clk=0;
 		reset=1;
@@ -63,7 +64,6 @@ module testbench();//test działania układu dekodera instrukcji
 
 
 
-		#1000 $finish;
 	
 		
 	end

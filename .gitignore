@@ -1,0 +1,8 @@
+build/
+a.out
+test-env
+test/venv/
+test/riscv-arch-test/
+test/spike/
+test/sail_cSim/
+test/riscof_work/

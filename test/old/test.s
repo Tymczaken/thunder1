@@ -1,7 +1,8 @@
 JAL	zero,test_routine
 
-test_mem: .word 0 
-
+test_mem: .word 0
+li t6,0xDEADBEEF
+jalr x0,t6
 .balign 4
 test_routine:
 	jal x1,.test_jmp

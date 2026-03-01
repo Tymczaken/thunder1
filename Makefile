@@ -1,11 +1,19 @@
 
+.PHONY: all test1 test_riscof
 
-all: uCode test1
+uCodeEXE = build/uCode
+
+all: uCode test1 test_riscof
 
 uCodeCom:
-	gcc uCode/uCode.c -o build/uCode
+	gcc uCode/uCode.c -o ${uCodeEXE}
 uCode: uCodeCom
-	build/uCode src/uCode.vi
+	${uCodeEXE} cpu/uCode.vi
 test1:
-	iverilog src/*.v test/tb_1.v
+	iverilog cpu/*.v test/tb_1.v
 	./a.out
+test2:
+	iverilog -g2009 cpu/*.v test/tb2.sv
+	./a.out
+test_riscof:
+	iverilog -g2012 cpu/*.v test/tb.sv -o build/test_riscof

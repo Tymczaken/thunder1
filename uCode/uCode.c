@@ -31,7 +31,7 @@
 #define	IBR			0x02000	//IgnoreBusReady
 #define IE			0x04000	//InstructionEnd
 #define TII			0x08000	//Trap Illegal Instruction
-#define SYST		0x10000 //System Trap
+#define SYSINS		0x10000 //System Instruction
 
 FILE * file;
 
@@ -89,7 +89,7 @@ void uCodeGen(){
 	genIns32(0x18,
 			0,
 			IBR | IT_B | AGUS_BRANCH,
-			IBR | IE | AGUS_INC,
+			IBR | IE,
 			0);
 	//OPCODE 19:3 JALR
 	genIns32(0x19,
@@ -106,7 +106,7 @@ void uCodeGen(){
 	//OPCODE 1C:3 SYSTEM
 	genIns32(0x1C,
 			0,
-			IBR | WR | IT_J | WS_AGU | AGUS_JAL,
+			IBR | SYSINS,
 			IBR | IE,
 			0);
 }

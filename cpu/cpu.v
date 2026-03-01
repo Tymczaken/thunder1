@@ -1,5 +1,8 @@
 `define SB
-module cpu(
+module thunder1(
+`ifndef Zicsr
+	output			trap_out,
+`endif
 	`ifdef SB
 	output	[31:0]	addr,
 	input	[31:0]	SBData_in,
@@ -19,6 +22,7 @@ module cpu(
 	wire	[4:0]	rs1s;
 	wire	[4:0]	rs2s;
 	wire	[6:0]	funct7;
+	wire	[11:0]	funct12;
 	//Signals FROM DECODE
 	wire	[19:0]	signals;
 	wire	[2:0]	agus;
@@ -27,11 +31,19 @@ module cpu(
 	wire	[2:0]	WriteSelect;
 	wire			WriteReg;
 	wire			WriteBus;
+	wire			SysIns;
 	//ALU ARGS
 	wire			alu_arg1;
 	wire			alu_arg2;
 	wire	[31:0]	immiediate;
-
+	// Traps
+	wire			trap;
+`ifndef Zicsr
+	assign trap_out = trap;
+`endif
+	wire IAMEx;
+	wire ECallEx;
+	wire EBreakEx;
 
 //registers:
 	wire 	[31:0]	rd;
@@ -80,6 +92,7 @@ module cpu(
 //Instruction Decoder
 	wire [31:0]	ID_data;
 	wire		bus_ready;
+	wire		IIExID;
 	InstructionDecoder ID(
 		.clk(clk),
 		.reset(reset),
@@ -92,15 +105,44 @@ module cpu(
 		.WriteSelect(WriteSelect),
 		.WriteReg(WriteReg),
 		.WriteBus(WriteBus),
+		.SysIns(SysIns),
 		.immiediate(immiediate),
 		.funct3(funct3),
 		.funct7(funct7),
+		.funct12(funct12),
 		.alu_arg1(alu_arg1),
 		.alu_arg2(alu_arg2),
 		.rd(rds),
 		.rs1(rs1s),
-		.rs2(rs2s)
+		.rs2(rs2s),
+		.IIEx(IIExID)
 	);
+
+//SystemUnit
+	wire IIExSU;
+	SystemUnit SU(
+		.SysIns(SysIns),
+		.funct3(funct3),
+		.funct12(funct12),
+		.ECallEx(ECallEx),
+		.EBreakEx(EBreakEx),
+		.EIIx(IIExSU)
+	);
+
+
+//Traps
+	wire IIEx = IIExSU || IIExID;
+	TrapUnit TU(
+		.IAMEx(IAMEx),
+		.IIEx(IIEx),
+		.ECallEx(ECallEx),
+		.EBreakEx(EBreakEx),
+		.trap(trap)
+	);
+
+
+
+
 
 //BUS ACCESS
 	wire	[31:0]	bus_rd;

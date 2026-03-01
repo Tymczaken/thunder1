@@ -1,3 +1,4 @@
+`define RESETVECTOR 32'b0
 module AddressGenerationUnit (
 	input clk,
 	input reset,
@@ -8,8 +9,10 @@ module AddressGenerationUnit (
 	input	[2:0]	AGUS,
 	input			regAddr,
 	output	[31:0]	Address_o,
-	output	reg [31:0]	rd
+	output	reg [31:0]	rd,
+	output	reg		IAMEx
 );
+	wire	IAlignB = 4;
 	wire	[1:0]	len=2'b10;
 	wire	PC_Inc = AGUS==1;
 	wire	jal_sig = AGUS==2;
@@ -28,26 +31,41 @@ module AddressGenerationUnit (
 
 	assign Address_o = regAddr ? rs1+immiediate : ProgCount;
 	wire	[31:0]	rs1Imm=rs1+immiediate;
+	wire	[31:0]	PCImm = ProgCount+immiediate;
 	always @(negedge clk) begin
 		if(jal_sig || jalr_sig)
 			rd<=ProgCount+4;
 		else
 			rd<=ProgCount+immiediate;
 	end
-		
 	always @(posedge clk) begin
 		if(branch_sig) begin
-			if(branch_stat[branch]==1)
-				ProgCount<=ProgCount+immiediate;
+			if(branch_stat[branch]==1) begin
+				if (IAlignB == 4 && ~(PCImm[1]))
+					IAMEx <= 1;
+				else
+					ProgCount<=PCImm;
 			end
-		else if(jal_sig)
-			ProgCount<=ProgCount+immiediate;
-		else if(jalr_sig)
-			ProgCount<={rs1Imm[31:1],1'b0};
+			else
+				ProgCount<=ProgCount+4;
+		end
+		else if(jal_sig)begin
+			if (IAlignB == 4 && ~(PCImm[1]))
+				IAMEx <= 1;
+			else
+				ProgCount<=PCImm;
+		end
+		else if(jalr_sig) begin
+			if (IAlignB == 4 && ~(rs1Imm[1]))
+				IAMEx <= 1;
+			else
+				ProgCount<={rs1Imm[31:1],1'b0};
+		end
 		else if(PC_Inc)
 			ProgCount<=ProgCount+4;
 		if(reset)
-			ProgCount<=0;
+			ProgCount<=`RESETVECTOR;
+			IAMEx<=0;
 	end
 
 

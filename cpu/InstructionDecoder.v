@@ -10,15 +10,18 @@ module InstructionDecoder(
 	output	[2:0]	WriteSelect,
 	output			WriteReg,
 	output			WriteBus,
+	output			SysIns,
 	output	[31:0]	immiediate,
 	output	[2:0]	funct3,
 	output	[6:0]	funct7,
+	output	[11:0]	funct12,
 	output			alu_arg1,
 	output			alu_arg2,
 	output	[2:0]	bus_size,
 	output	[4:0]	rd,
 	output	[4:0]	rs1,
-	output	[4:0]	rs2
+	output	[4:0]	rs2,
+	output			IIEx
 );
 	reg	[31:0]	instruction;
 	//signal divide
@@ -31,9 +34,9 @@ module InstructionDecoder(
 	assign WriteBus				= signals[12];
 	wire IBusReady				= signals[13];	//IgnoreBusReady
 	wire IEnd					= signals[14];	//InstructionEnd
-	wire TrapII					= signals[15];	//Trap Illegal Instruction
-	wire SysTrap				= signals[16];	//System Trap
-
+	assign IIEx					= signals[15];	//Illegal Instruction Exception
+	assign SysIns				= signals[16];	//System instruction
+	
 
 	//Immiediate_Decode
 	assign immiediate = immiediate_type[2] ? (
@@ -66,7 +69,7 @@ module InstructionDecoder(
 	assign rs1= 	instruction[19:15];
 	assign rs2= 	instruction[24:20];
 	assign funct7 = instruction[31:25];
-
+	assign funct12=	instruction[31:20];
 	//ALU ARGUMENT
 	assign alu_arg2 = funct7[5];
 	assign alu_arg1 = funct7[5] & (~signals[7]);

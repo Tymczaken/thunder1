@@ -146,12 +146,12 @@ module thunder1(
 
 //BUS ACCESS
 	wire	[31:0]	bus_rd;
-	assign ID_data=bus_rd;
 `ifdef SB
 	assign clk = Gclk;
 	assign reset=Greset;	
 	assign addr=Address_o;
 	assign bus_rd=SBData_in;
+	assign ID_data=SBData_in;
 	assign SBData_out=rs2;
 	assign bus_ready=SBReady;
 	assign BusWrite =WriteBus;

@@ -11,9 +11,9 @@ module AHBAccessUnit
 	input						read,
 	input						write,
 	input						IFetch,
-	output						Ready,
-	output	[31:0]				rd,
-	output	[31:0]				INSTRUCTION,
+	output	reg					Ready,
+	output	reg [31:0]			data_read,
+	output	reg [31:0]			INSTRUCTION,
 	
 
 	//BUS connection
@@ -33,7 +33,8 @@ module AHBAccessUnit
 	assign clk		= HCLK;
 	reg [1:0] status;
 	always @(posedge clk) begin
-		if (Ready) Ready <=0;
+		if (Ready)
+			Ready <=0;
 		case (status)
 			2'b00:begin//free
 				if(read) begin
@@ -63,17 +64,18 @@ module AHBAccessUnit
 					HADDR <= address;
 					HSIZE <= {1'b0,size};
 					HTRANS <= 2'b00;
-					rd	<= HRDATA;
+					data_read	<= HRDATA;
+					Ready	<=1;
 				end
 			2'b10://write
 				if(HREADY) begin
-					status<=2'b10;
+					status<=2'b00;
 					HADDR <= address;
 					HSIZE = {1'b0,size};
 					HTRANS <= 2'b00;
 					HWRITE <= 0;
 					HWDATA <= 0;
-					READY	<=1;
+					Ready	<=1;
 				end
 			2'b11://IF
 				if(HREADY) begin
@@ -81,8 +83,8 @@ module AHBAccessUnit
 					HADDR <= address;
 					HSIZE <= 3'b010;
 					HTRANS <= 2'b10;
-					INTSTRUCTION	<= HRDATA;
-					READY	<=1;
+					INSTRUCTION	<= HRDATA;
+					Ready	<=1;
 				end
 			default:
 				status<=0;

@@ -2,24 +2,24 @@ module testbench();//test działania układu dekodera instrukcji
 
 	reg clk;
 	reg reset;
-	reg	SBReady;
+	reg	bus_ready;
 	wire [31:0] Address;
 	
 	reg [31:0] mem [0:63];
-	wire [31:0] data = mem[Address[7:2]];
+	wire [31:0] data_in = mem[Address[7:2]];
 	wire [31:0] data_out;
 	wire BW;
 	reg bw;
 	reg [31:0] Addr;
 	thunder1 cpu_1(
-		.Gclk(clk),
-		.Greset(reset),
-		.addr(Address),
-		//.SBData_in(data),
-		.SBData_in(mem[0]),
-		.SBReady(SBReady),
-		.SBData_out(data_out),
-		.BusWrite(BW)
+		.clk(clk),
+		.reset(reset),
+		.address(Address),
+		.data_in(data_in),
+		.data_out(data_out),
+		.data_IF(data_in),
+		.bus_ready(bus_ready),
+		.write(BW)
 	);
 	always @(posedge clk) begin
 		if(bw)
@@ -54,17 +54,14 @@ module testbench();//test działania układu dekodera instrukcji
 			$time,clk,cpu_1.Address_o,cpu_1.AGU.branch_stat,cpu_1.rb.q[3],mem[16],cpu_1.signals, cpu_1.ID.step);	
 		clk=0;
 		reset=1;
-		SBReady=0;
+		bus_ready=0;
 		#10
 		reset=0;
 		#20
-		SBReady=1;
+		bus_ready=1;
 		#10
-		SBReady=1;
-
-
-
-	
-		
+		bus_ready=1;
+		#100
+		$finish;
 	end
 endmodule

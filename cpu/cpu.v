@@ -1,32 +1,18 @@
-`define AHB
 module thunder1(
 `ifndef Zicsr
 	output			trap_out,
 `endif
-	`ifdef SB
-	output	[31:0]	addr,
-	input	[31:0]	SBData_in,
-	input			SBReady,
-	output			BusWrite,
-	output	[31:0]	SBData_out,
-	input Gclk,
-	input Greset
-	`endif
-	`ifdef AHB
-	input	HRESETn,
-	input	HCLK,
-	output	[31:0]	HADDR,
-	output	[2:0]				HSIZE,
-	output	[1:0]				HTRANS,
-	output	[31:0]	HWDATA,
-	output						HWRITE,
-	input		[31:0]	HRDATA,
-	input							HREADY,
-	input							HRESP
-	`endif
+	input	clk,
+	input	reset,
+	output	[31:0]	address,
+	input	[31:0]	data_in,
+	output	[31:0]	data_out,
+	input	[31:0]	data_IF,
+	output	read,
+	output	write,
+	output	IFetch,
+	input	bus_ready
 );
-	wire	clk;
-	wire	reset;
 //GENERAL SIGNALS
 	//FROM INSTRUCTION
 	wire	[2:0]	funct3;
@@ -42,7 +28,6 @@ module thunder1(
 	wire			UseImm;
 	wire	[2:0]	WriteSelect;
 	wire			WriteReg;
-	wire			WriteBus;
 	wire			SysIns;
 	//ALU ARGS
 	wire			alu_arg1;
@@ -103,12 +88,11 @@ module thunder1(
 
 //Instruction Decoder
 	wire [31:0]	ID_data;
-	wire		bus_ready;
 	wire		IIExID;
 	InstructionDecoder ID(
 		.clk(clk),
 		.reset(reset),
-		.data(ID_data),
+		.inst(ID_data),
 		.bus_ready(bus_ready),
 		.signals(signals),
 		.agus(agus),
@@ -116,7 +100,7 @@ module thunder1(
 		.useImm(UseImm),
 		.WriteSelect(WriteSelect),
 		.WriteReg(WriteReg),
-		.WriteBus(WriteBus),
+		.WriteBus(write),
 		.SysIns(SysIns),
 		.immiediate(immiediate),
 		.funct3(funct3),
@@ -158,43 +142,7 @@ module thunder1(
 
 //BUS ACCESS
 	wire	[31:0]	bus_rd;
-`ifdef SB
-	assign clk = Gclk;
-	assign reset=Greset;	
-	assign addr=Address_o;
-	assign bus_rd=SBData_in;
-	assign ID_data=SBData_in;
-	assign SBData_out=rs2;
-	assign bus_ready=SBReady;
-	assign BusWrite =WriteBus;
-`elsif AHB
-	AHBAccessUnit AHBAU(
-		//CLOCK RESET
-		.clk(clk),
-		.reset(reset),
-		//CPU
-		.size(),
-		.address(Address_o),
-		.rs2(rs2),
-		.read(read_sig),
-		.write(write_sig),
-		.IFetch(IF_sig),
-		.Ready(bus_ready),
-		.rd(bus_rd),
-		.INSTRUCTION(ID_data),
-		//BUS CONNECTION
-		.HRESETn(HRESETn),
-		.HCLK(HCLK),
-		.HADDR(HADDR),
-		.HSIZE(HSIZE),
-		.HTRANS(HTRANS),
-		.HWDATA(HWDATA),
-		.HWRITE(HWRITE),
-		.HRDATA(HRDATA),
-		.HREADY(HREADY),
-		.HRESP(HRESP)
-	);
-`endif
+	assign address=Address_o;
 
 
 

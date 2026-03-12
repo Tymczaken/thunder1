@@ -1,7 +1,7 @@
 module InstructionDecoder(
 	input	clk,
 	input	reset,
-	input	[31:0]	data,
+	input	[31:0] inst,
 	input	bus_ready,
 	output	reg [19:0]	signals,
 	output	[2:0]	agus,
@@ -39,6 +39,15 @@ module InstructionDecoder(
 	
 
 	//Immiediate_Decode
+	wire sign=instruction[31];
+	wire [5:0] inst3025=instruction[30:25];
+	wire [7:0] inst1912=instruction[19:12];
+	wire [31:0] Iimm={{21{sign}},inst3025,rs2};
+	wire [31:0] Simm={{21{sign}},inst3025,rd};
+	wire [31:0] Bimm={{20{sign}},rd[0],inst3025,rd[4:1],1'b0};
+	wire [31:0]	Uimm={instruction[31:12],12'b0};
+	wire [31:0] Jimm={{12{sign}},inst1912,rs2[0],inst3025,rs2[4:1],1'b0};
+
 	assign immiediate = immiediate_type[2] ? (
 	immiediate_type[1]? ( 
 	immiediate_type[0]? (0 ) : (0) //7 6
@@ -52,15 +61,6 @@ module InstructionDecoder(
 	immiediate_type[0]? Iimm : {32'b0} //1I 0
 	)	
 	);
-	wire sign=instruction[31];
-	wire [5:0] inst3025=instruction[30:25];
-	wire [7:0] inst1912=instruction[19:12];
-	wire [31:0] Iimm={{21{sign}},inst3025,rs2};
-	wire [31:0] Simm={{21{sign}},inst3025,rd};
-	wire [31:0] Bimm={{20{sign}},rd[0],inst3025,rd[4:1],1'b0};
-	wire [31:0]	Uimm={instruction[31:12],12'b0};
-	wire [31:0] Jimm={{12{sign}},inst1912,rs2[0],inst3025,rs2[4:1],1'b0};
-
 	
 	//Instruction Segmentation 32b
 	wire	[6:0]	opcode = instruction[6:0];
@@ -93,7 +93,7 @@ module InstructionDecoder(
 		end
 		if(IBusReady | bus_ready) begin
 			if(step==0 && bus_ready)
-				instruction =data;
+				instruction =inst;
 			if(IEnd && step>0)
 				step=0;
 			else

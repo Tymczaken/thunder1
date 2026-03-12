@@ -76,7 +76,7 @@ module InstructionDecoder(
 
 	//Instruction Decode
 	wire	[19:0]	Microcode	[0:511];
-	`include "src/uCode.vi"
+	`include "build/uCode.vi"
 	reg [1:0]	step;
 	wire[8:0]	Microaddress={opcode,step};
 	always @(posedge clk) begin

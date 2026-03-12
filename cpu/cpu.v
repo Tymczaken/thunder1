@@ -1,4 +1,4 @@
-`define SB
+`define AHB
 module thunder1(
 `ifndef Zicsr
 	output			trap_out,
@@ -9,9 +9,21 @@ module thunder1(
 	input			SBReady,
 	output			BusWrite,
 	output	[31:0]	SBData_out,
-	`endif
 	input Gclk,
 	input Greset
+	`endif
+	`ifdef AHB
+	input	HRESETn,
+	input	HCLK,
+	output	[31:0]	HADDR,
+	output	[2:0]				HSIZE,
+	output	[1:0]				HTRANS,
+	output	[31:0]	HWDATA,
+	output						HWRITE,
+	input		[31:0]	HRDATA,
+	input							HREADY,
+	input							HRESP
+	`endif
 );
 	wire	clk;
 	wire	reset;
@@ -156,7 +168,32 @@ module thunder1(
 	assign bus_ready=SBReady;
 	assign BusWrite =WriteBus;
 `elsif AHB
-	AHBAccessUnit();
+	AHBAccessUnit AHBAU(
+		//CLOCK RESET
+		.clk(clk),
+		.reset(reset),
+		//CPU
+		.size(),
+		.address(Address_o),
+		.rs2(rs2),
+		.read(read_sig),
+		.write(write_sig),
+		.IFetch(IF_sig),
+		.Ready(bus_ready),
+		.rd(bus_rd),
+		.INSTRUCTION(ID_data),
+		//BUS CONNECTION
+		.HRESETn(HRESETn),
+		.HCLK(HCLK),
+		.HADDR(HADDR),
+		.HSIZE(HSIZE),
+		.HTRANS(HTRANS),
+		.HWDATA(HWDATA),
+		.HWRITE(HWRITE),
+		.HRDATA(HRDATA),
+		.HREADY(HREADY),
+		.HRESP(HRESP)
+	);
 `endif
 
 

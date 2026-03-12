@@ -8,7 +8,7 @@ all: uCode test1 test_riscof
 uCodeCom:
 	gcc uCode/uCode.c -o ${uCodeEXE}
 uCode: uCodeCom
-	${uCodeEXE} cpu/uCode.vi
+	${uCodeEXE} build/uCode.vi
 test1:
 	iverilog cpu/*.v test/tb_1.v
 	./a.out

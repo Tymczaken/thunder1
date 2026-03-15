@@ -11,21 +11,24 @@ module thunder1_1AHB(
 	input							HREADY,
 	input							HRESP
 );
-	wire [31:0] address;
+	wire [31:0] address_bus;
+	wire [31:0] address_IF;
 	wire [31:0] data_in;
 	wire [31:0] data_out;
 	wire [31:0] data_IF;
 	thunder1 tdr1(
 		.clk(clk),
 		.reset(reset),
-		.address(address),
+		.address_bus(address_bus),
 		.data_in(data_in),
 		.data_out(data_out),
-		.data_IF(data_IF),
 		.read(read),
 		.write(write),
-		.IFetch(IFetch),
 		.bus_ready(bus_ready)
+		.address_IF(address_IF),
+		.data_IF(data_IF),
+		.IFetch(IFetch),
+		.IF_ready(IF_ready)
 	);
 
 

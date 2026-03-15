@@ -4,14 +4,17 @@ module thunder1(
 `endif
 	input	clk,
 	input	reset,
-	output	[31:0]	address,
+	output	[31:0]	address_bus,
 	input	[31:0]	data_in,
 	output	[31:0]	data_out,
-	input	[31:0]	data_IF,
+	output	[1:0]	bus_size
 	output	read,
 	output	write,
+	input	bus_ready,
+	output	[31:0]	address_IF,
+	input	[31:0]	data_IF,
 	output	IFetch,
-	input	bus_ready
+	input	IF_ready,
 );
 //GENERAL SIGNALS
 	//FROM INSTRUCTION

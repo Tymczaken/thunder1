@@ -7,14 +7,14 @@ module thunder1(
 	output	[31:0]	address_bus,
 	input	[31:0]	data_in,
 	output	[31:0]	data_out,
-	output	[1:0]	bus_size
+	output	[1:0]	bus_size,
 	output	read,
 	output	write,
 	input	bus_ready,
 	output	[31:0]	address_IF,
 	input	[31:0]	data_IF,
 	output	IFetch,
-	input	IF_ready,
+	input	IF_ready
 );
 //GENERAL SIGNALS
 	//FROM INSTRUCTION
@@ -95,7 +95,7 @@ module thunder1(
 	InstructionDecoder ID(
 		.clk(clk),
 		.reset(reset),
-		.inst(ID_data),
+		.inst(data_IF),
 		.bus_ready(bus_ready),
 		.signals(signals),
 		.agus(agus),
@@ -144,8 +144,15 @@ module thunder1(
 
 
 //BUS ACCESS
-	wire	[31:0]	bus_rd;
-	assign address=Address_o;
+	assign address_bus=Address_o;
+	assign address_IF=Address_o;
+	wire [31:0] bus_rd;
+	assign bus_rd = bus_size[1] ? (
+	bus_size[0]?(32'b0):({data_in[31:0]})
+	):(
+	bus_size[0]?({{17{data_in[15]}},data_in[14:0]}):
+	({{25{data_in[7]}},data_in[6:0]})
+	);
 
 
 
@@ -158,7 +165,7 @@ module thunder1(
 		WriteSelect[0]	? 0 : 0
 	)
 	):(WriteSelect[1] ?(
-		WriteSelect[0]	? bus_rd : immiediate
+		WriteSelect[0]	? data_in : immiediate
 	):(
 		WriteSelect[0]	? agu_rd : alu_rd
 	)

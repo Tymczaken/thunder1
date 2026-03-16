@@ -24,7 +24,7 @@ module thunder1_1AHB(
 		.data_out(data_out),
 		.read(read),
 		.write(write),
-		.bus_ready(bus_ready)
+		.bus_ready(bus_ready),
 		.address_IF(address_IF),
 		.data_IF(data_IF),
 		.IFetch(IFetch),
@@ -39,7 +39,7 @@ module thunder1_1AHB(
 		.reset(reset),
 		//CPU
 		.size(),
-		.address(address),
+		.address(address_bus),
 		.rs2(data_out),
 		.read(read),
 		.write(write),

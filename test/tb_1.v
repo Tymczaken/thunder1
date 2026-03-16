@@ -14,7 +14,7 @@ module testbench();//test działania układu dekodera instrukcji
 	thunder1 cpu_1(
 		.clk(clk),
 		.reset(reset),
-		.address(Address),
+		.address_bus(Address),
 		.data_in(data_in),
 		.data_out(data_out),
 		.data_IF(data_in),
@@ -61,7 +61,7 @@ module testbench();//test działania układu dekodera instrukcji
 		bus_ready=1;
 		#10
 		bus_ready=1;
-		#100
+		#500
 		$finish;
 	end
 endmodule

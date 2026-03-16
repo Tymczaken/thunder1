@@ -91,7 +91,7 @@ module InstructionDecoder(
 			endcase
 
 		end
-		if(IBusReady | bus_ready) begin
+		if(IBusReady || bus_ready) begin
 			if(step==0 && bus_ready)
 				instruction =inst;
 			if(IEnd && step>0)
